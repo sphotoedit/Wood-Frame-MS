@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price Calculator</title>
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2F38B2;
+  --white:#FFFFFF;
+  --dark:#323232;
+  --yellow:#F5DF4E;
+  --black:#0D0D0D;
+  --surface:#1A1A1A;
+  --surface-2:#242424;
+  --border:#333333;
+  --green:#3CB371;
+  --red:#E5484D;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Poppins',sans-serif;background:var(--black);color:var(--white);display:flex;flex-direction:column;overflow:hidden}
+
+.top{height:72px;background:var(--black);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 24px;flex-shrink:0}
+.title-block{display:flex;flex-direction:column;line-height:1.2}
+.version{font-size:19px;font-weight:700;color:var(--white);letter-spacing:0.2px}
+.eyebrow{font-size:10px;font-weight:600;color:var(--yellow);text-transform:uppercase;letter-spacing:2px;margin-top:3px}
+.date-badge{font-size:13px;font-weight:600;color:var(--yellow);background:var(--surface-2);border:1px solid var(--border);padding:8px 14px;border-radius:8px;white-space:nowrap}
+
+.container{flex:1;max-width:760px;margin:auto;width:100%;padding:24px 28px;display:flex;flex-direction:column;overflow-y:auto}
+
+.field{margin-bottom:22px}
+label{font-size:12px;font-weight:600;margin-bottom:9px;display:block;text-transform:uppercase;letter-spacing:1.5px;color:#9b9b9b}
+input[type="number"],select{width:100%;padding:14px 16px;font-size:17px;font-weight:500;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--white);font-family:'Poppins',sans-serif;transition:border-color .15s}
+input[type="number"]:focus,select:focus{outline:none;border-color:var(--blue)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath fill='%23F5DF4E' d='M5 8l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px}
+select option{background:var(--surface);color:var(--white)}
+
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px}
+.mode-btn{min-height:44px;border:none;border-radius:8px;background:transparent;color:#cfcfcf;font-size:14px;font-weight:700;font-family:'Poppins',sans-serif;letter-spacing:.4px;transition:.15s}
+.mode-btn.active{background:var(--yellow);color:var(--black)}
+
+.frame-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.frame-btn{flex:1;min-width:60px;padding:13px 6px;font-size:16px;font-weight:700;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--white);font-family:'Poppins',sans-serif;transition:.15s}
+.frame-btn.active{background:var(--blue);color:var(--white);border-color:var(--blue)}
+.is-hidden{display:none}
+
+.check{display:flex;align-items:center;gap:12px;margin-top:14px}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--blue)}
+.check span{font-size:14px;font-weight:500;color:#d4d4d4}
+
+.live-price{font-size:13.5px;color:#8a8a8a;margin-top:-6px;margin-bottom:18px}
+.live-price b{color:var(--yellow);font-weight:700}
+
+.add-btn{padding:15px;background:var(--blue);border:none;border-radius:10px;width:100%;font-size:14px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1px;font-family:'Poppins',sans-serif;transition:opacity .15s;margin-bottom:26px}
+.add-btn:active{opacity:0.85}
+
+.table-wrap{border-top:1px solid var(--border);padding-top:18px}
+.table-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:#9b9b9b;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.table-date{color:var(--yellow)}
+
+table{width:100%;border-collapse:collapse;background:var(--surface-2);border-radius:10px;overflow:hidden}
+thead th{background:var(--yellow);color:var(--black);font-size:13px;font-weight:700;padding:10px 14px;text-align:left}
+thead th.num{text-align:right}
+tbody td{padding:10px 14px;font-size:14px;border-bottom:1px solid var(--border);color:var(--white)}
+tbody td.num{text-align:right;font-weight:600;color:var(--yellow)}
+tbody tr:last-child td{border-bottom:none}
+.mark-yes{color:var(--green);font-weight:700}
+.mark-no{color:var(--red);font-weight:700}
+.row-remove{background:none;border:none;color:#6b6b6b;font-size:16px;cursor:pointer;padding:0 6px}
+.row-remove:active{color:var(--red)}
+.empty-row td{text-align:center;color:#6b6b6b;padding:18px;font-style:italic}
+
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;background:var(--surface-2);padding:16px 18px;border-radius:12px;border:1px solid var(--border)}
+.final-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:#9b9b9b}
+.final-amount{font-size:28px;font-weight:700;color:var(--yellow)}
+
+.copy-btn{margin-top:16px;padding:15px;background:var(--surface);border:1px solid var(--border);border-radius:10px;width:100%;font-size:14px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1px;font-family:'Poppins',sans-serif;transition:opacity .15s}
+.copy-btn:active{opacity:0.85}
+
+@media (max-width:600px){
+  body{overflow:auto}
+  .top{height:auto;min-height:64px;padding:14px 16px;align-items:flex-start}
+  .version{font-size:16px}
+  .eyebrow{font-size:9px;letter-spacing:1.4px}
+  .date-badge{font-size:11px;padding:7px 9px}
+  .container{padding:18px 14px 26px;max-width:none}
+  .field{margin-bottom:18px}
+  input[type="number"],select{font-size:16px;padding:13px 14px}
+  .frame-buttons{display:grid;grid-template-columns:repeat(3,1fr)}
+  .frame-btn{min-width:0;font-size:15px}
+  .table-wrap{overflow-x:auto}
+  table{min-width:360px}
+  thead th,tbody td{padding:10px 11px;font-size:13px}
+  .total-row{padding:14px}
+  .final-amount{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+<div class="title-block">
+<span class="version">Price Calculator</span>
+<span class="eyebrow">Frames · Lamination</span>
+</div>
+<div class="date-badge" id="topDate">--</div>
+</div>
+
+<div class="container">
+<div>
+<div class="field">
+<label>Price Type</label>
+<div class="mode-switch" role="tablist" aria-label="Price Type">
+<button class="mode-btn active" data-mode="frame" type="button">Frame</button>
+<button class="mode-btn" data-mode="print" type="button">Print</button>
+</div>
+</div>
+
+<div class="field" id="frameField">
+<label>Frames</label>
+<div class="frame-buttons">
+<button class="frame-btn" data-value="15">15</button>
+<button class="frame-btn" data-value="25">25</button>
+<button class="frame-btn" data-value="35">35</button>
+<button class="frame-btn" data-value="45">45</button>
+<button class="frame-btn" data-value="65">65</button>
+<button class="frame-btn" data-value="75">75</button>
+</div>
+</div>
+
+<div class="field">
+<label id="sizeLabel">Frame Size</label>
+<select id="frameSize">
+<option value="">-- Select</option>
+</select>
+<div class="check" id="laminationField">
+<input type="checkbox" id="lamination">
+<span>Matt Lamination</span>
+</div>
+</div>
+
+<div class="live-price" id="livePrice">Select frame & size to see price: <b>&#8377;0</b></div>
+
+<button class="add-btn" id="addBtn">+ Add Entry</button>
+</div>
+
+<div class="table-wrap">
+<div class="table-title">
+<span>Summary Sheet</span>
+<span class="table-date" id="sheetDate">--</span>
+</div>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th class="num">&#8377;</th>
+<th style="width:30px"></th>
+</tr>
+</thead>
+<tbody id="entryBody">
+<tr class="empty-row"><td colspan="3">No entries yet — add one above</td></tr>
+</tbody>
+</table>
+
+<div class="total-row">
+<span class="final-label">Total Amount</span>
+<span class="final-amount">&#8377;<span id="total">0</span></span>
+</div>
+
+<button class="copy-btn" id="copyBtn">Copy for Excel</button>
+</div>
+</div>
+
+<script>
+var framePrices={
+15:{"4x6":50,"5x7":61,"6x8":74,"8x10":110,"8x12":121,"10x12":143,"10x14":154,"12x15":165,"12x18":193,"16x20":253},
+25:{"4x6":64,"5x7":77,"6x8":94,"8x10":134,"8x12":148,"10x12":160,"10x14":176,"12x15":204,"12x18":237,"16x20":308,"20x24":363,"20x30":495},
+35:{"4x6":75,"5x7":88,"6x8":105,"8x10":148,"8x12":165,"10x12":187,"10x14":209,"12x15":231,"12x18":253,"16x20":319,"20x24":407,"20x30":528},
+45:{"4x6":80,"5x7":94,"6x8":110,"8x10":154,"8x12":174,"10x12":193,"10x14":218,"12x15":240,"12x18":270,"16x20":341,"20x24":429,"20x30":550},
+65:{"4x6":99,"5x7":110,"6x8":132,"8x10":176,"8x12":209,"10x12":242,"10x14":264,"12x15":292,"12x18":330,"16x20":427,"20x24":528,"20x30":682},
+75:{"6x8":308,"8x10":396,"8x12":440,"10x12":484,"10x14":528,"12x15":594,"12x18":660,"16x20":792,"20x24":968,"20x30":1122}
+};
+
+var printPrices={
+"4x6":8,"5x7":12,"6x8":16,"6x9":18,"8x12":30,
+"10x12":45,"10x14":60,"12x15":65,"12x18":70,"12x20":90,
+"12x24":100,"12x30":120,"12x36":130,"16x20":170,
+"20x24":250,"20x30":300,"20x36":400,"20x40":550,
+"20x50":850,"20x60":950,"20x70":1050,"20x80":1200,
+"20x90":1400,"20x100":1600,"24x30":550,"24x36":650,
+"24x40":750,"24x50":850,"24x60":1000,"24x70":1150,
+"24x80":1350,"24x90":1500,"24x100":1700,"30x30":900,
+"30x40":1000,"30x50":1350,"30x60":1500,"30x70":1700,
+"30x80":1900,"30x90":2100,"30x100":2500
+};
+
+var frameSizeOptions=["4x6","5x7","6x8","8x10","8x12","10x12","10x14","12x15","12x18","16x20","20x24","20x30"];
+var printSizeOptions=["4x6","5x7","6x8","6x9","8x12","10x12","10x14","12x15","12x18","12x20","12x24","12x30","12x36","16x20","20x24","20x30","20x36","20x40","20x50","20x60","20x70","20x80","20x90","20x100","24x30","24x36","24x40","24x50","24x60","24x70","24x80","24x90","24x100","30x30","30x40","30x50","30x60","30x70","30x80","30x90","30x100"];
+
+var laminationPrices={
+"4x6":10,"5x7":14,"6x8":20,"8x10":32,"8x12":80,
+"10x12":39,"10x14":56,"12x15":72,"12x18":87,
+"16x20":128,"20x24":192,"20x30":240
+};
+
+var selectedMode = "frame";
+var selectedFrames = "";
+var entries = []; // {mode, frames, size, lam, price}
+
+function todayStr(){
+  var d = new Date();
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+}
+
+function getFramePrice(){
+  var fs = document.getElementById("frameSize").value;
+  if(selectedFrames && fs && framePrices[selectedFrames] && framePrices[selectedFrames][fs]){
+    return framePrices[selectedFrames][fs];
+  }
+  return 0;
+}
+
+function getPrintPrice(){
+  var fs = document.getElementById("frameSize").value;
+  return printPrices[fs] || 0;
+}
+
+function getLamPrice(){
+  var fs = document.getElementById("frameSize").value;
+  return laminationPrices[fs] || 0;
+}
+
+function updateLivePrice(){
+  var fs = document.getElementById("frameSize").value;
+  var lamChecked = selectedMode === "frame" && document.getElementById("lamination").checked;
+  var lamCost = lamChecked ? getLamPrice() : 0;
+  var baseCost = selectedMode === "print" ? getPrintPrice() : getFramePrice();
+  var total = baseCost + lamCost;
+  var label = selectedMode === "print" ? "Print | " + (fs || "--") : (selectedFrames || "--") + " | " + (fs || "--");
+  document.getElementById("livePrice").innerHTML = label + " &mdash; <b>&#8377;" + total + "</b>" + (lamChecked && lamCost===0 && fs ? " (lamination N/A)" : "");
+}
+
+document.getElementById("frameSize").onchange = updateLivePrice;
+document.getElementById("lamination").onchange = updateLivePrice;
+
+function populateSizes(){
+  var select = document.getElementById("frameSize");
+  var current = select.value;
+  var options = selectedMode === "print" ? printSizeOptions : frameSizeOptions;
+  select.innerHTML = '<option value="">-- Select</option>';
+  options.forEach(function(size){
+    var opt = document.createElement("option");
+    opt.value = size;
+    opt.textContent = size;
+    select.appendChild(opt);
+  });
+  select.value = options.indexOf(current) > -1 ? current : "";
+}
+
+function setMode(mode){
+  selectedMode = mode;
+  var modeBtns = document.querySelectorAll(".mode-btn");
+  modeBtns.forEach(function(btn){
+    btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+  });
+  document.getElementById("frameField").classList.toggle("is-hidden", mode === "print");
+  document.getElementById("laminationField").classList.toggle("is-hidden", mode === "print");
+  document.getElementById("sizeLabel").textContent = mode === "print" ? "Print Size" : "Frame Size";
+  if(mode === "print"){ document.getElementById("lamination").checked = false; }
+  populateSizes();
+  updateLivePrice();
+}
+
+var modeBtns = document.querySelectorAll(".mode-btn");
+modeBtns.forEach(function(btn){
+  btn.onclick = function(){ setMode(this.getAttribute("data-mode")); };
+});
+
+var btns = document.querySelectorAll(".frame-btn");
+for(var i=0;i<btns.length;i++){
+  btns[i].onclick = function(){
+    for(var j=0;j<btns.length;j++){ btns[j].classList.remove("active"); }
+    this.classList.add("active");
+    selectedFrames = this.getAttribute("data-value");
+    updateLivePrice();
+  };
+}
+
+function renderTable(){
+  var body = document.getElementById("entryBody");
+  body.innerHTML = "";
+  if(entries.length === 0){
+    body.innerHTML = '<tr class="empty-row"><td colspan="3">No entries yet — add one above</td></tr>';
+  } else {
+    entries.forEach(function(e, idx){
+      var tr = document.createElement("tr");
+      var label = "";
+      if(e.mode === "print"){
+        label = "Print (" + e.size + ")";
+      } else {
+        var mark = e.lam ? '<span class="mark-yes">&#10003;</span>' : '<span class="mark-no">&#10007;</span>';
+        label = mark + " Frame (" + e.frames + " | " + e.size + ")";
+      }
+      tr.innerHTML =
+        '<td>' + label + '</td>' +
+        '<td class="num">' + e.price + '</td>' +
+        '<td><button class="row-remove" data-idx="' + idx + '">&#10005;</button></td>';
+      body.appendChild(tr);
+    });
+  }
+  var total = entries.reduce(function(s,e){ return s + e.price; }, 0);
+  document.getElementById("total").textContent = total;
+
+  var removeBtns = body.querySelectorAll(".row-remove");
+  removeBtns.forEach(function(btn){
+    btn.onclick = function(){
+      var idx = parseInt(this.getAttribute("data-idx"));
+      entries.splice(idx, 1);
+      renderTable();
+    };
+  });
+}
+
+document.getElementById("addBtn").onclick = function(){
+  var fs = document.getElementById("frameSize").value;
+  if(selectedMode === "frame" && (!selectedFrames || !fs)){
+    alert("Select both Frame count and Frame Size first.");
+    return;
+  }
+  if(selectedMode === "print" && !fs){
+    alert("Select Print Size first.");
+    return;
+  }
+  var lamChecked = selectedMode === "frame" && document.getElementById("lamination").checked;
+  var baseCost = selectedMode === "print" ? getPrintPrice() : getFramePrice();
+  var lamCost = lamChecked ? getLamPrice() : 0;
+  var price = baseCost + lamCost;
+  entries.push({ mode: selectedMode, frames: selectedFrames, size: fs, lam: lamChecked, price: price });
+  renderTable();
+};
+
+function setDates(){
+  var d = todayStr();
+  document.getElementById("topDate").textContent = d;
+  document.getElementById("sheetDate").textContent = d;
+}
+
+function iosFallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:none;outline:none;background:transparent;font-size:16px;opacity:0;";
+  document.body.appendChild(ta);
+  ta.focus();
+  var range = document.createRange();
+  range.selectNodeContents(ta);
+  var sel = window.getSelection();
+  if(sel){ sel.removeAllRanges(); sel.addRange(range); }
+  ta.setSelectionRange(0, 99999);
+  var ok = false;
+  try{ ok = document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+document.getElementById("copyBtn").onclick = function(){
+  var btn = this;
+  var lines = [];
+  lines.push(todayStr());
+  lines.push("Size\t\u20B9");
+  entries.forEach(function(e){
+    if(e.mode === "print"){
+      lines.push("Print (" + e.size + ")\t" + e.price);
+    } else {
+      var mark = e.lam ? "\u2714" : "\u2716";
+      lines.push(mark + " Frame (" + e.frames + " | " + e.size + ")\t" + e.price);
+    }
+  });
+  var total = entries.reduce(function(s,e){ return s + e.price; }, 0);
+  lines.push("Total\t" + total);
+  var text = lines.join("\n");
+
+  function onSuccess(){ btn.textContent = "Copied \u2713"; setTimeout(function(){ btn.textContent = "Copy for Excel"; }, 1500); }
+  function onFail(){ btn.textContent = "Copy failed \u2717"; setTimeout(function(){ btn.textContent = "Copy for Excel"; }, 1500); }
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(onSuccess).catch(function(){
+      iosFallbackCopy(text) ? onSuccess() : onFail();
+    });
+  } else {
+    iosFallbackCopy(text) ? onSuccess() : onFail();
+  }
+};
+
+setDates();
+setMode("frame");
+updateLivePrice();
+renderTable();
+</script>
+</body>
+</html>
